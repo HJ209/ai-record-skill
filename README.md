@@ -2,6 +2,26 @@
 
 将碎片化的 AI 对话转化为可积累、可检索、可复用的开发经验。
 
+本仓库同时提供原始 CodeBuddy 版本和面向 Codex/JeeSite 的适配版本。两者共用日报、周报和经验手册的 Markdown 数据模型，但运行时目录和隐私策略不同。
+
+## Codex / JeeSite 适配版
+
+适配版位于 `.codex/skills/conversation-recorder/`，针对 JeeSite `jeeSet` 项目的 Spring Boot + 独立 Vue + SQL Server 开发方式调整：
+
+- 默认将运行时数据写入 `.local/conversation-logs/`，避免污染源码和 Git。
+- 默认脱敏密码、Token、Cookie、Authorization、JDBC 参数等敏感值。
+- 使用 `record.py` 做并发安全的每日编号和追加，使用 `report.py`、`stats.py`、`experience.py` 生成报告和管理经验。
+- 识别 `modules`、`web-api`、独立 `frontend`、SQL Server、`scripts` 与 `.local` 的项目边界。
+- 使用 `self_test.py` 验证路径、脱敏、并发追加和日报解析。
+
+安装到 Codex 用户级目录：
+
+```powershell
+Copy-Item -Recurse .codex/skills/conversation-recorder "$env:USERPROFILE/.codex/skills/"
+```
+
+在 JeeSite 项目中，Codex 会自动发现该 skill；也可以显式使用 `$conversation-recorder`。运行时日志、日报和经验手册均位于项目的 `.local/conversation-logs/`，不应提交到版本库。
+
 ## 三层知识架构
 
 ```
@@ -69,6 +89,18 @@ record-spec/
 │               ├── report.py              # 报告数据生成（日报/周报/月报）
 │               ├── experience.py          # 经验手册管理（搜索/统计/去重）
 │               └── stats.py              # 跨天统计分析
+├── .codex/
+│   └── skills/
+│       └── conversation-recorder/        # Codex / JeeSite 适配版
+│           ├── SKILL.md
+│           ├── agents/openai.yaml
+│           └── scripts/
+│               ├── record.py              # 脱敏、加锁、编号和追加
+│               ├── paths.py               # .local 路径解析
+│               ├── self_test.py           # 隔离回归测试
+│               ├── report.py
+│               ├── experience.py
+│               └── stats.py
 ├── conversation-logs/
 │   ├── 2026-04-28.md                      # 按天的对话记录
 │   ├── experience-handbook.md             # 经验手册（长期积累）
