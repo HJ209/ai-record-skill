@@ -28,21 +28,42 @@ STATUS_SUFFIX = {
     "interrupted": " ⚠️ 异常中断",
 }
 
-SECRET_PATTERNS = (
-    re.compile(
-        r'''(\b(?:password|passwd|pwd|token|secret|api[_-]?key|authorization|cookie|set-cookie|JEESITE_JDBC_PASSWORD)\b\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;]+)''',
-        re.IGNORECASE,
+REDACTION_RULES = (
+    (
+        re.compile(
+            r"-----BEGIN (?P<kind>(?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY)-----.*?-----END (?P=kind)-----",
+            re.DOTALL,
+        ),
+        "[REDACTED PRIVATE KEY]",
     ),
-    re.compile(r"(?i)([?;&](?:password|pwd|token|secret|api[_-]?key)=)([^&;\s]+)"),
-    re.compile(r"(?i)(\bBearer\s+)([A-Za-z0-9._~+/=-]+)"),
+    (
+        re.compile(r"(?i)(\bauthorization\b\s*[:=]\s*)(?:Bearer\s+)?[^\r\n]+"),
+        r"\1[REDACTED]",
+    ),
+    (
+        re.compile(r"(?i)(\b(?:cookie|set-cookie)\b\s*[:=]\s*)[^\r\n]+"),
+        r"\1[REDACTED]",
+    ),
+    (re.compile(r"(?i)(\bBearer\s+)([A-Za-z0-9._~+/=-]+)"), r"\1[REDACTED]"),
+    (
+        re.compile(
+            r'''(\b(?:password|passwd|pwd|token|secret|api[_-]?key|JEESITE_JDBC_PASSWORD)\b\s*[:=]\s*)("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;]+)''',
+            re.IGNORECASE,
+        ),
+        r"\1[REDACTED]",
+    ),
+    (
+        re.compile(r"(?i)([?;&](?:password|pwd|token|secret|api[_-]?key)=)([^&;\s]+)"),
+        r"\1[REDACTED]",
+    ),
 )
 
 
 def redact(text: str) -> str:
     """Remove common credential values while retaining enough context for reports."""
     redacted = text
-    for pattern in SECRET_PATTERNS:
-        redacted = pattern.sub(r"\1[REDACTED]", redacted)
+    for pattern, replacement in REDACTION_RULES:
+        redacted = pattern.sub(replacement, redacted)
     return redacted
 
 

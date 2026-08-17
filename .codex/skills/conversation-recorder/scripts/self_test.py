@@ -66,7 +66,11 @@ class ConversationRecorderTests(unittest.TestCase):
                 "password=topsecret\n"
                 "JEESITE_JDBC_PASSWORD: anothersecret\n"
                 "token=abc123\n"
-                'api_key="two word secret"',
+                'api_key="two word secret"\n'
+                "Authorization: Bearer auth-secret\n"
+                "-----BEGIN PRIVATE KEY-----\n"
+                "private-key-material\n"
+                "-----END PRIVATE KEY-----",
                 encoding="utf-8",
             )
             command = record_command(project_root, input_file)
@@ -88,6 +92,8 @@ class ConversationRecorderTests(unittest.TestCase):
                 "abc123",
                 "session-value",
                 "word secret",
+                "auth-secret",
+                "private-key-material",
             ):
                 self.assertNotIn(secret, content)
             self.assertGreaterEqual(content.count("[REDACTED]"), 5)
