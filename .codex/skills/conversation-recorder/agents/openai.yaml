@@ -1,0 +1,4 @@
+interface:
+  display_name: "JeeSite 对话记录"
+  short_description: "私密记录 JeeSite AI 协作并生成日报、周报和经验手册"
+  default_prompt: "Use $conversation-recorder to record this JeeSite task and generate a concise, privacy-safe project report."
